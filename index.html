@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Watch Collection Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1f242e;
+      --border: #2c3342;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 14px 12px 64px;
+    }
+
+    .app {
+      max-width: 840px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      margin: 0;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 2px;
+    }
+
+    .nav-pills {
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 10px;
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .pill {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 8px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex: 1 1 0;
+      text-align: center;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      color: #07131d;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(140px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kpi-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .action-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 16px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .action-tile:hover {
+      border-color: var(--accent);
+    }
+
+    .tile-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .tile-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .tile-desc {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    input, select, textarea {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.92rem;
+      width: 100%;
+    }
+
+    input[type="file"] {
+      padding: 7px 8px;
+      font-size: 0.82rem;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: var(--accent);
+    }
+
+    .photo-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .photo-preview {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #07131d;
+      border-color: var(--accent);
+    }
+
+    button.danger-solid {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .watch-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .swipe-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 10px;
+      background: var(--danger);
+    }
+
+    .swipe-delete-bg {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--danger);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      border: none;
+      cursor: pointer;
+    }
+
+    .watch-item {
+      position: relative;
+      z-index: 2;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.18s ease;
+      touch-action: pan-y;
+      cursor: pointer;
+    }
+
+    .watch-item.swiping {
+      transition: none;
+    }
+
+    .watch-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .watch-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+
+    .watch-name {
+      font-weight: 800;
+      font-size: 0.98rem;
+    }
+
+    .watch-price {
+      font-weight: 800;
+      color: var(--accent);
+      font-size: 0.98rem;
+      white-space: nowrap;
+    }
+
+    .watch-specs {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .swipe-hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 0.88rem;
+      padding: 10px 0;
+    }
+
+    .log-box {
+      width: 100%;
+      min-height: 130px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      margin-top: 8px;
+    }
+
+    .status {
+      font-size: 0.82rem;
+      color: var(--ok);
+      min-height: 18px;
+      margin-top: 6px;
+    }
+
+    .hidden { display: none; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 13, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .detail-photo {
+      width: 100%;
+      max-height: 320px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      background: var(--surface-2);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .detail-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .detail-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .detail-val {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <h1>Watch Collection Dashboard</h1>
+        <div class="sub">Brand • Model • Case Size • Price • Movement • WR • Crystal • Auto-saves locally</div>
+      </div>
+      <div class="nav-pills">
+        <button class="pill active" data-view="hub" type="button">Home</button>
+        <button class="pill" data-view="add" type="button">Add a Watch</button>
+        <button class="pill" data-view="collection" type="button">My Collection</button>
+        <button class="pill" data-view="wishlist" type="button">Wish List</button>
+      </div>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi">
+        <div class="kpi-label" id="kpiLabelCount">Total Watches</div>
+        <div class="kpi-val" id="kpiCount">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label" id="kpiLabelTotal">Total Value</div>
+        <div class="kpi-val" id="kpiTotal">$0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Average Price</div>
+        <div class="kpi-val" id="kpiAvg">$0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Highest Value Piece</div>
+        <div class="kpi-val" id="kpiTop">—</div>
+      </div>
+    </section>
+
+    <section id="view-hub">
+      <div class="hub-grid">
+        <button class="action-tile" id="goAddBtn" type="button">
+          <span class="tile-tag">Catalogue Entry</span>
+          <span class="tile-title">Add a Watch</span>
+          <span class="tile-desc">Log brand, model, case size, price, movement, WR, crystal, and photo.</span>
+        </button>
+        <button class="action-tile" id="goCollectionBtn" type="button">
+          <span class="tile-tag">Owned Pieces</span>
+          <span class="tile-title">My Collection</span>
+          <span class="tile-desc">Tap any watch for a larger view; swipe left to delete.</span>
+        </button>
+        <button class="action-tile" id="goWishlistBtn" type="button">
+          <span class="tile-tag">Future Targets</span>
+          <span class="tile-title">Wish List</span>
+          <span class="tile-desc">Track watches you want next with the same specs, filters, and photos.</span>
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Backup &amp; Data</div>
+        <div class="sub" style="margin-top:0;">Exports both your Collection and Wish List in one JSON backup.</div>
+        <div class="btn-row">
+          <button id="exportJsonBtnHub" type="button">Export JSON Backup</button>
+          <button id="importJsonBtnHub" type="button">Import JSON Backup</button>
+          <input id="importJsonFile" type="file" accept=".json" style="display:none;" />
+        </div>
+        <div class="status" id="hubStatus"></div>
+      </div>
+    </section>
+
+    <section id="view-add" class="hidden">
+      <section class="card">
+        <div class="card-title">Add Watch</div>
+        <form id="watchForm">
+          <div class="form-grid">
+            <label class="field">
+              Save To
+              <select id="targetListInput">
+                <option value="collection">My Collection</option>
+                <option value="wishlist">Wish List</option>
+              </select>
+            </label>
+            <label class="field">
+              Brand
+              <input id="brandInput" type="text" placeholder="e.g., Bulova, Seiko, Omega" required />
+            </label>
+            <label class="field">
+              Model
+              <input id="modelInput" type="text" placeholder="e.g., Oceanographer Snorkel" required />
+            </label>
+            <label class="field">
+              Case Diameter (mm)
+              <input id="diameterInput" type="number" inputmode="decimal" step="0.1" min="20" max="60" placeholder="e.g., 40, 41" />
+            </label>
+            <label class="field">
+              Price ($)
+              <input id="priceInput" type="number" inputmode="decimal" step="any" min="0" placeholder="0" required />
+            </label>
+            <label class="field">
+              Movement
+              <select id="movementInput">
+                <option value="Automatic">Automatic</option>
+                <option value="Manual Wind">Manual Wind</option>
+                <option value="Quartz">Quartz</option>
+                <option value="Solar">Solar</option>
+                <option value="Spring Drive">Spring Drive</option>
+              </select>
+            </label>
+            <label class="field">
+              Waterproof Level
+              <input id="wrInput" type="text" placeholder="e.g., 100m / 10 ATM" required />
+            </label>
+            <label class="field">
+              Crystal
+              <select id="crystalInput">
+                <option value="Sapphire">Sapphire</option>
+                <option value="Mineral">Mineral</option>
+                <option value="Hardlex">Hardlex</option>
+                <option value="Acrylic/Hesalite">Acrylic/Hesalite</option>
+              </select>
+            </label>
+            <label class="field">
+              Photo (Optional)
+              <input id="photoInput" type="file" accept="image/*" />
+            </label>
+          </div>
+
+          <div id="photoPreviewRow" class="photo-preview-row hidden">
+            <img id="photoPreviewImg" class="photo-preview" alt="Selected watch preview" />
+            <button id="clearPhotoBtn" type="button">Remove Photo</button>
+          </div>
+
+          <div class="btn-row">
+            <button class="primary" type="submit">Add Watch</button>
+          </div>
+        </form>
+        <div class="status" id="addStatus"></div>
+      </section>
+    </section>
+
+    <section id="view-collection" class="hidden">
+      <section class="card">
+        <div class="card-title">My Collection</div>
+        <div class="swipe-hint">Tap any watch for details &amp; large photo • Swipe left on a card to reveal Delete</div>
+        <div class="filters">
+          <label class="field">
+            Search Brand / Model / Size
+            <input id="colSearch" type="text" placeholder="Filter by name or mm..." />
+          </label>
+          <label class="field">
+            Movement
+            <select id="colMovement">
+              <option value="ALL">All Movements</option>
+              <option value="Automatic">Automatic</option>
+              <option value="Manual Wind">Manual Wind</option>
+              <option value="Quartz">Quartz</option>
+              <option value="Solar">Solar</option>
+              <option value="Spring Drive">Spring Drive</option>
+            </select>
+          </label>
+          <label class="field">
+            Crystal
+            <select id="colCrystal">
+              <option value="ALL">All Crystals</option>
+              <option value="Sapphire">Sapphire</option>
+              <option value="Mineral">Mineral</option>
+              <option value="Hardlex">Hardlex</option>
+              <option value="Acrylic/Hesalite">Acrylic/Hesalite</option>
+            </select>
+          </label>
+          <label class="field">
+            Water Resistance
+            <select id="colWr">
+              <option value="ALL">All WR</option>
+              <option value="3">3 ATM (30m)</option>
+              <option value="5">5 ATM (50m)</option>
+              <option value="10">10 ATM (100m)</option>
+              <option value="20">20 ATM (200m)</option>
+              <option value="30+">30+ ATM (300m+)</option>
+            </select>
+          </label>
+        </div>
+        <div id="colList" class="watch-list"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">Collection Chat Summary</div>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="primary" id="copyColBtn" type="button">Copy Summary for Chat</button>
+          <button id="exportJsonBtnCol" type="button">Export JSON Backup</button>
+        </div>
+        <textarea id="colSummaryBox" class="log-box" readonly></textarea>
+        <div class="status" id="colStatus"></div>
+      </section>
+    </section>
+
+    <section id="view-wishlist" class="hidden">
+      <section class="card">
+        <div class="card-title">Wish List</div>
+        <div class="swipe-hint">Tap any watch for details &amp; large photo • Swipe left on a card to reveal Delete</div>
+        <div class="filters">
+          <label class="field">
+            Search Brand / Model / Size
+            <input id="wishSearch" type="text" placeholder="Filter by name or mm..." />
+          </label>
+          <label class="field">
+            Movement
+            <select id="wishMovement">
+              <option value="ALL">All Movements</option>
+              <option value="Automatic">Automatic</option>
+              <option value="Manual Wind">Manual Wind</option>
+              <option value="Quartz">Quartz</option>
+              <option value="Solar">Solar</option>
+              <option value="Spring Drive">Spring Drive</option>
+            </select>
+          </label>
+          <label class="field">
+            Crystal
+            <select id="wishCrystal">
+              <option value="ALL">All Crystals</option>
+              <option value="Sapphire">Sapphire</option>
+              <option value="Mineral">Mineral</option>
+              <option value="Hardlex">Hardlex</option>
+              <option value="Acrylic/Hesalite">Acrylic/Hesalite</option>
+            </select>
+          </label>
+          <label class="field">
+            Water Resistance
+            <select id="wishWr">
+              <option value="ALL">All WR</option>
+              <option value="3">3 ATM (30m)</option>
+              <option value="5">5 ATM (50m)</option>
+              <option value="10">10 ATM (100m)</option>
+              <option value="20">20 ATM (200m)</option>
+              <option value="30+">30+ ATM (300m+)</option>
+            </select>
+          </label>
+        </div>
+        <div id="wishList" class="watch-list"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">Wish List Chat Summary</div>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="primary" id="copyWishBtn" type="button">Copy Wish List for Chat</button>
+          <button id="exportJsonBtnWish" type="button">Export JSON Backup</button>
+        </div>
+        <textarea id="wishSummaryBox" class="log-box" readonly></textarea>
+        <div class="status" id="wishStatus"></div>
+      </section>
+    </section>
+  </div>
+
+  <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="detailTitle">Watch Details</h2>
+          <div class="sub" id="detailListLabel">My Collection</div>
+        </div>
+        <button id="closeDetailBtn" type="button">Close</button>
+      </div>
+      <img id="detailPhoto" class="detail-photo hidden" alt="Watch photo" />
+      <div class="detail-grid">
+        <div class="detail-box">
+          <div class="detail-label">Price</div>
+          <div class="detail-val" id="detailPrice">$0</div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-label">Case Diameter</div>
+          <div class="detail-val" id="detailDiameter">—</div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-label">Movement</div>
+          <div class="detail-val" id="detailMovement">—</div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-label">Waterproof Level</div>
+          <div class="detail-val" id="detailWr">—</div>
+        </div>
+        <div class="detail-box" style="grid-column: 1 / -1;">
+          <div class="detail-label">Crystal</div>
+          <div class="detail-val" id="detailCrystal">—</div>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:0;">
+        <button class="danger-solid" id="detailDeleteBtn" type="button">Delete Watch</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirmDeleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:380px;">
+      <h2 class="modal-title">Confirm Delete</h2>
+      <p class="sub" id="confirmDeleteText" style="margin-top:8px; font-size:0.9rem;">
+        Are you sure you want to remove this watch?
+      </p>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button id="cancelDeleteBtn" type="button">Cancel</button>
+        <button class="danger-solid" id="confirmDeleteBtn" type="button">Confirm Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const COLLECTION_KEY = "wigz_watch_collection_v1";
+    const WISHLIST_KEY = "wigz_watch_wishlist_v1";
+
+    let currentView = "hub";
+    let collection = loadList(COLLECTION_KEY);
+    let wishlist = loadList(WISHLIST_KEY);
+    let pendingPhotoDataUrl = "";
+    let pendingDelete = null;
+    let detailTarget = null;
+
+    const watchForm = document.getElementById("watchForm");
+    const targetListInput = document.getElementById("targetListInput");
+    const brandInput = document.getElementById("brandInput");
+    const modelInput = document.getElementById("modelInput");
+    const diameterInput = document.getElementById("diameterInput");
+    const priceInput = document.getElementById("priceInput");
+    const movementInput = document.getElementById("movementInput");
+    const wrInput = document.getElementById("wrInput");
+    const crystalInput = document.getElementById("crystalInput");
+    const photoInput = document.getElementById("photoInput");
+    const photoPreviewRow = document.getElementById("photoPreviewRow");
+    const photoPreviewImg = document.getElementById("photoPreviewImg");
+    const clearPhotoBtn = document.getElementById("clearPhotoBtn");
+
+    const addStatus = document.getElementById("addStatus");
+    const colStatus = document.getElementById("colStatus");
+    const wishStatus = document.getElementById("wishStatus");
+    const hubStatus = document.getElementById("hubStatus");
+
+    const detailModal = document.getElementById("detailModal");
+    const confirmDeleteModal = document.getElementById("confirmDeleteModal");
+
+    function loadList(key) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(key));
+        return Array.isArray(raw) ? raw : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveList(key, arr) {
+      try {
+        localStorage.setItem(key, JSON.stringify(arr));
+        return true;
+      } catch {
+        try {
+          const stripped = arr.map(({ photo, ...rest }) => rest);
+          localStorage.setItem(key, JSON.stringify(stripped));
+          if (key === COLLECTION_KEY) collection = stripped;
+          else wishlist = stripped;
+          return false;
+        } catch {
+          return false;
+        }
+      }
+    }
+
+    function getListByKey(listKey) {
+      return listKey === "wishlist" ? wishlist : collection;
+    }
+
+    function switchView(viewName) {
+      currentView = viewName;
+      ["hub", "add", "collection", "wishlist"].forEach((v) => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== viewName);
+      });
+      document.querySelectorAll(".pill").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.view === viewName);
+      });
+      if (viewName === "add") {
+        targetListInput.value = "collection";
+      }
+      renderKPIs();
+      if (viewName === "collection") renderListView("collection");
+      if (viewName === "wishlist") renderListView("wishlist");
+    }
+
+    document.querySelectorAll(".pill").forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+    document.getElementById("goAddBtn").addEventListener("click", () => switchView("add"));
+    document.getElementById("goCollectionBtn").addEventListener("click", () => switchView("collection"));
+    document.getElementById("goWishlistBtn").addEventListener("click", () => switchView("wishlist"));
+
+    function fmtMoney(num) {
+      return Number(num || 0).toLocaleString("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0
+      });
+    }
+
+    function fmtDiameter(val) {
+      const n = Number(val);
+      return val !== "" && val !== undefined && !Number.isNaN(n) && n > 0 ? `${n}mm` : "";
+    }
+
+    function parseAtm(wrText) {
+      const raw = String(wrText || "").toLowerCase();
+      const atmMatch = /(\d+(?:\.\d+)?)\s*atm/.exec(raw);
+      if (atmMatch) return Number(atmMatch[1]);
+      const meterMatch = /(\d+(?:\.\d+)?)\s*m\b/.exec(raw);
+      if (meterMatch) return Number(meterMatch[1]) / 10;
+      const numMatch = /(\d+(?:\.\d+)?)/.exec(raw);
+      return numMatch ? Number(numMatch[1]) : null;
+    }
+
+    function matchesWrFilter(wrText, filterVal) {
+      if (filterVal === "ALL") return true;
+      const atm = parseAtm(wrText);
+      if (atm === null || Number.isNaN(atm)) return false;
+      if (filterVal === "30+") return atm >= 30;
+      return Math.round(atm) === Number(filterVal);
+    }
+
+    function renderKPIs() {
+      const isWish = currentView === "wishlist";
+      const items = isWish ? wishlist : collection;
+      document.getElementById("kpiLabelCount").textContent = isWish ? "Wish List Pieces" : "Total Watches";
+      document.getElementById("kpiLabelTotal").textContent = isWish ? "Wish List Total" : "Total Value";
+
+      const count = items.length;
+      const total = items.reduce((sum, w) => sum + (Number(w.price) || 0), 0);
+      const avg = count ? total / count : 0;
+
+      document.getElementById("kpiCount").textContent = String(count);
+      document.getElementById("kpiTotal").textContent = fmtMoney(total);
+      document.getElementById("kpiAvg").textContent = fmtMoney(avg);
+
+      if (!count) {
+        document.getElementById("kpiTop").textContent = "—";
+      } else {
+        const top = items.reduce((best, cur) => (Number(cur.price) > Number(best.price) ? cur : best), items[0]);
+        document.getElementById("kpiTop").textContent = `${top.brand} (${fmtMoney(top.price)})`;
+      }
+    }
+
+    function compressImageFile(file, maxSize = 600, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function clearPendingPhoto() {
+      pendingPhotoDataUrl = "";
+      photoInput.value = "";
+      photoPreviewImg.removeAttribute("src");
+      photoPreviewRow.classList.add("hidden");
+    }
+
+    photoInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) {
+        clearPendingPhoto();
+        return;
+      }
+      try {
+        pendingPhotoDataUrl = await compressImageFile(file);
+        photoPreviewImg.src = pendingPhotoDataUrl;
+        photoPreviewRow.classList.remove("hidden");
+        addStatus.textContent = "Photo attached and compressed for local storage.";
+      } catch {
+        clearPendingPhoto();
+        addStatus.textContent = "Could not load that image.";
+      }
+    });
+
+    clearPhotoBtn.addEventListener("click", () => {
+      clearPendingPhoto();
+      addStatus.textContent = "Removed photo.";
+    });
+
+    function openDetailModal(listKey, id) {
+      const items = getListByKey(listKey);
+      const w = items.find((item) => item.id === id);
+      if (!w) return;
+      detailTarget = { listKey, id };
+
+      document.getElementById("detailTitle").textContent = `${w.brand} — ${w.model}`;
+      document.getElementById("detailListLabel").textContent = listKey === "wishlist" ? "Wish List" : "My Collection";
+      document.getElementById("detailPrice").textContent = fmtMoney(w.price);
+      document.getElementById("detailDiameter").textContent = fmtDiameter(w.diameter) || "—";
+      document.getElementById("detailMovement").textContent = w.movement || "—";
+      document.getElementById("detailWr").textContent = w.wr || "—";
+      document.getElementById("detailCrystal").textContent = w.crystal || "—";
+
+      const img = document.getElementById("detailPhoto");
+      if (w.photo) {
+        img.src = w.photo;
+        img.classList.remove("hidden");
+      } else {
+        img.removeAttribute("src");
+        img.classList.add("hidden");
+      }
+      detailModal.classList.remove("hidden");
+    }
+
+    function closeDetailModal() {
+      detailTarget = null;
+      detailModal.classList.add("hidden");
+    }
+
+    document.getElementById("closeDetailBtn").addEventListener("click", closeDetailModal);
+    detailModal.addEventListener("click", (e) => {
+      if (e.target === detailModal) closeDetailModal();
+    });
+
+    document.getElementById("detailDeleteBtn").addEventListener("click", () => {
+      if (!detailTarget) return;
+      const items = getListByKey(detailTarget.listKey);
+      const w = items.find((item) => item.id === detailTarget.id);
+      if (!w) return;
+      openConfirmDelete(detailTarget.listKey, w.id, `${w.brand} ${w.model}`);
+    });
+
+    function openConfirmDelete(listKey, id, label) {
+      pendingDelete = { listKey, id, label };
+      document.getElementById("confirmDeleteText").textContent =
+        `Are you sure you want to delete "${label}"? This cannot be undone.`;
+      confirmDeleteModal.classList.remove("hidden");
+    }
+
+    function closeConfirmDelete() {
+      pendingDelete = null;
+      confirmDeleteModal.classList.add("hidden");
+    }
+
+    document.getElementById("cancelDeleteBtn").addEventListener("click", closeConfirmDelete);
+    confirmDeleteModal.addEventListener("click", (e) => {
+      if (e.target === confirmDeleteModal) closeConfirmDelete();
+    });
+
+    document.getElementById("confirmDeleteBtn").addEventListener("click", () => {
+      if (!pendingDelete) return;
+      const { listKey, id, label } = pendingDelete;
+      if (listKey === "wishlist") {
+        wishlist = wishlist.filter((item) => item.id !== id);
+        saveList(WISHLIST_KEY, wishlist);
+        wishStatus.textContent = `Deleted ${label}.`;
+      } else {
+        collection = collection.filter((item) => item.id !== id);
+        saveList(COLLECTION_KEY, collection);
+        colStatus.textContent = `Deleted ${label}.`;
+      }
+      closeConfirmDelete();
+      closeDetailModal();
+      renderKPIs();
+      renderListView("collection");
+      renderListView("wishlist");
+      renderSummaries();
+    });
+
+    function attachSwipeHandlers(cardEl, handlers) {
+      const SWIPE_THRESHOLD = 64;
+      const REVEAL_OFFSET = -96;
+      let startX = 0;
+      let currentX = 0;
+      let isOpen = false;
+      let didDrag = false;
+
+      function setOffset(px, animate = true) {
+        cardEl.classList.toggle("swiping", !animate);
+        cardEl.style.transform = `translateX(${px}px)`;
+      }
+
+      cardEl.addEventListener("pointerdown", (e) => {
+        if (e.button && e.button !== 0) return;
+        startX = e.clientX;
+        currentX = isOpen ? REVEAL_OFFSET : 0;
+        didDrag = false;
+        cardEl.setPointerCapture(e.pointerId);
+      });
+
+      cardEl.addEventListener("pointermove", (e) => {
+        if (!cardEl.hasPointerCapture(e.pointerId)) return;
+        const delta = e.clientX - startX;
+        if (Math.abs(delta) > 8) didDrag = true;
+        const next = Math.max(REVEAL_OFFSET, Math.min(0, (isOpen ? REVEAL_OFFSET : 0) + delta));
+        currentX = next;
+        setOffset(next, false);
+      });
+
+      function finishDrag(e) {
+        if (!cardEl.hasPointerCapture(e.pointerId)) return;
+        cardEl.releasePointerCapture(e.pointerId);
+        if (currentX <= -SWIPE_THRESHOLD) {
+          isOpen = true;
+          setOffset(REVEAL_OFFSET, true);
+        } else {
+          isOpen = false;
+          setOffset(0, true);
+        }
+      }
+
+      cardEl.addEventListener("pointerup", finishDrag);
+      cardEl.addEventListener("pointercancel", finishDrag);
+
+      cardEl.addEventListener("click", () => {
+        if (didDrag) return;
+        if (isOpen) {
+          isOpen = false;
+          setOffset(0, true);
+          return;
+        }
+        handlers.onTap();
+      });
+    }
+
+    function renderListView(listKey) {
+      const isWish = listKey === "wishlist";
+      const items = isWish ? wishlist : collection;
+      const q = document.getElementById(isWish ? "wishSearch" : "colSearch").value.trim().toLowerCase();
+      const mv = document.getElementById(isWish ? "wishMovement" : "colMovement").value;
+      const cr = document.getElementById(isWish ? "wishCrystal" : "colCrystal").value;
+      const wrFilter = document.getElementById(isWish ? "wishWr" : "colWr").value;
+      const listEl = document.getElementById(isWish ? "wishList" : "colList");
+
+      const filtered = items.filter((w) => {
+        const diam = fmtDiameter(w.diameter);
+        const matchesQ = !q || `${w.brand} ${w.model} ${diam}`.toLowerCase().includes(q);
+        const matchesMv = mv === "ALL" || w.movement === mv;
+        const matchesCr = cr === "ALL" || w.crystal === cr;
+        const matchesWr = matchesWrFilter(w.wr, wrFilter);
+        return matchesQ && matchesMv && matchesCr && matchesWr;
+      });
+
+      listEl.innerHTML = "";
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty">No watches match the current filters.</div>`;
+        return;
+      }
+
+      filtered.forEach((w) => {
+        const wrap = document.createElement("div");
+        wrap.className = "swipe-wrap";
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "swipe-delete-bg";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openConfirmDelete(listKey, w.id, `${w.brand} ${w.model}`);
+        });
+
+        const card = document.createElement("div");
+        card.className = "watch-item";
+        const thumbHtml = w.photo
+          ? `<img class="watch-thumb" src="${w.photo}" alt="${w.brand} ${w.model}" />`
+          : "";
+        const diam = fmtDiameter(w.diameter);
+        const diamPart = diam ? `Case: ${diam} • ` : "";
+
+        card.innerHTML = `
+          <div class="watch-left">
+            ${thumbHtml}
+            <div>
+              <div class="watch-name">${w.brand} — ${w.model}</div>
+              <div class="watch-specs">${diamPart}Movement: ${w.movement} • WR: ${w.wr} • Crystal: ${w.crystal}</div>
+            </div>
+          </div>
+          <div class="watch-price">${fmtMoney(w.price)}</div>
+        `;
+
+        attachSwipeHandlers(card, {
+          onTap: () => openDetailModal(listKey, w.id)
+        });
+
+        wrap.appendChild(delBtn);
+        wrap.appendChild(card);
+        listEl.appendChild(wrap);
+      });
+    }
+
+    function formatSummary(title, items) {
+      if (!items.length) return `${title} (0 pieces)\n(Add watches to generate a summary)`;
+      const total = items.reduce((sum, w) => sum + (Number(w.price) || 0), 0);
+      const lines = [`${title} (${items.length} pieces • Total: ${fmtMoney(total)})`];
+      items.forEach((w) => {
+        const diam = fmtDiameter(w.diameter);
+        const diamPart = diam ? ` | ${diam}` : "";
+        const photoTag = w.photo ? " | Photo: yes" : "";
+        lines.push(`- ${w.brand} ${w.model}${diamPart} | ${fmtMoney(w.price)} | ${w.movement} | WR: ${w.wr} | Crystal: ${w.crystal}${photoTag}`);
+      });
+      return lines.join("\n");
+    }
+
+    function renderSummaries() {
+      document.getElementById("colSummaryBox").value = formatSummary("Watch Collection", collection);
+      document.getElementById("wishSummaryBox").value = formatSummary("Watch Wish List", wishlist);
+    }
+
+    watchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const targetList = targetListInput.value === "wishlist" ? "wishlist" : "collection";
+      const brand = brandInput.value.trim();
+      const model = modelInput.value.trim();
+      const diameter = diameterInput.value.trim();
+      const price = Number(priceInput.value);
+      const movement = movementInput.value;
+      const wr = wrInput.value.trim();
+      const crystal = crystalInput.value;
+
+      if (!brand || !model || Number.isNaN(price) || price < 0 || !wr) return;
+
+      const entry = {
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        brand,
+        model,
+        diameter,
+        price,
+        movement,
+        wr,
+        crystal,
+        photo: pendingPhotoDataUrl || ""
+      };
+
+      const saved = targetList === "wishlist"
+        ? (wishlist.push(entry), saveList(WISHLIST_KEY, wishlist))
+        : (collection.push(entry), saveList(COLLECTION_KEY, collection));
+
+      renderKPIs();
+      renderListView("collection");
+      renderListView("wishlist");
+      renderSummaries();
+
+      watchForm.reset();
+      clearPendingPhoto();
+      const destLabel = targetList === "wishlist" ? "Wish List" : "My Collection";
+      addStatus.textContent = saved
+        ? `Added ${brand} ${model} to ${destLabel}.`
+        : `Added ${brand} ${model} to ${destLabel} (storage limit reached—saved specs without photo).`;
+    });
+
+    ["colSearch", "colMovement", "colCrystal", "colWr"].forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener("input", () => renderListView("collection"));
+      el.addEventListener("change", () => renderListView("collection"));
+    });
+
+    ["wishSearch", "wishMovement", "wishCrystal", "wishWr"].forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener("input", () => renderListView("wishlist"));
+      el.addEventListener("change", () => renderListView("wishlist"));
+    });
+
+    async function copyText(text, statusEl) {
+      try {
+        await navigator.clipboard.writeText(text);
+        statusEl.textContent = "Copied summary to clipboard.";
+      } catch {
+        statusEl.textContent = "Could not copy automatically—select the text box to copy.";
+      }
+    }
+
+    document.getElementById("copyColBtn").addEventListener("click", () => {
+      renderSummaries();
+      copyText(document.getElementById("colSummaryBox").value, colStatus);
+    });
+
+    document.getElementById("copyWishBtn").addEventListener("click", () => {
+      renderSummaries();
+      copyText(document.getElementById("wishSummaryBox").value, wishStatus);
+    });
+
+    function exportBackup(statusEl) {
+      const payload = { collection, wishlist };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "wigz-watchez-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      statusEl.textContent = "Exported JSON backup (Collection + Wish List).";
+    }
+
+    document.getElementById("exportJsonBtnHub").addEventListener("click", () => exportBackup(hubStatus));
+    document.getElementById("exportJsonBtnCol").addEventListener("click", () => exportBackup(colStatus));
+    document.getElementById("exportJsonBtnWish").addEventListener("click", () => exportBackup(wishStatus));
+
+    document.getElementById("importJsonBtnHub").addEventListener("click", () => {
+      document.getElementById("importJsonFile").click();
+    });
+
+    document.getElementById("importJsonFile").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed)) {
+            collection = parsed;
+            saveList(COLLECTION_KEY, collection);
+          } else if (parsed && typeof parsed === "object") {
+            if (Array.isArray(parsed.collection)) {
+              collection = parsed.collection;
+              saveList(COLLECTION_KEY, collection);
+            }
+            if (Array.isArray(parsed.wishlist)) {
+              wishlist = parsed.wishlist;
+              saveList(WISHLIST_KEY, wishlist);
+            }
+          }
+          renderKPIs();
+          renderListView("collection");
+          renderListView("wishlist");
+          renderSummaries();
+          hubStatus.textContent = "Imported backup successfully.";
+        } catch {
+          hubStatus.textContent = "Could not read backup file.";
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    renderKPIs();
+    renderListView("collection");
+    renderListView("wishlist");
+    renderSummaries();
+  </script>
+</body>
+</html>
